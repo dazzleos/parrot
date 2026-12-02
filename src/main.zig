@@ -116,7 +116,7 @@ const Parrot = struct {
         const scale = @max(@min((w - 2 * margin) / bird.width, (h - 2 * margin) / bird.height), 0.1);
         const origin: kete.Point = .{ (w - bird.width * scale) / 2, (h - bird.height * scale) / 2 };
         const c = p.canvas();
-        c.fillCircle(.{ w / 2, h / 2 }, 0.55 * @min(w, h), n.ui.theme.primary_container.withAlpha(0.35));
+        c.fillCircle(.{ w / 2, h / 2 }, 0.45 * @min(w, h), n.ui.theme.primary_container.withAlpha(0.35));
         var pen: Pen = .{ .canvas = c, .origin = origin, .scale = scale };
         bird.draw(&pen, pose);
     }
