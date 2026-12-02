@@ -1,7 +1,7 @@
 # Parrot
 
-A robot parrot that says what you type, flapping its wings and blinking
-its lights as it talks. An app for [Dazzle](https://github.com/dazzleos/dazzle).
+A cartoon parrot that says what you type, flapping its wings as it
+talks. An app for [Dazzle](https://github.com/dazzleos/dazzle).
 
 Install it on Dazzle from Settings, Software.
 

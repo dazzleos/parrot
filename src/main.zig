@@ -1,4 +1,4 @@
-//! Parrot: a robot parrot that says what you type.
+//! Parrot: a cartoon parrot that says what you type.
 //!
 //!     dazzle-parrot
 //!

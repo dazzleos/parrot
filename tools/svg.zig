@@ -41,7 +41,6 @@ pub fn main(init: std.process.Init) !void {
     var pose: bird.Pose = .{};
     if (args.next()) |a| pose.beak = try std.fmt.parseFloat(f32, a);
     if (args.next()) |a| pose.eyes = try std.fmt.parseFloat(f32, a);
-    pose.glow = pose.beak;
     var buf: [4096]u8 = undefined;
     var w = std.Io.File.stdout().writer(init.io, &buf);
     const out = &w.interface;

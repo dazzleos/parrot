@@ -1,4 +1,4 @@
-//! Parrot, a robot parrot that says what you type, for Dazzle: built with
+//! Parrot, a cartoon parrot that says what you type, for Dazzle: built with
 //! Dazzle's modules and tools (see Dazzle's build.zig, `addApp`).
 //!
 //!     zig build                 the program, and its archive and catalogue (zig-out/apps)
@@ -16,8 +16,8 @@ pub fn build(b: *std.Build) void {
         .name = "dazzle-parrot",
         .icon = .volume_up,
         .title = "Parrot",
-        .description = "A robot parrot that says what you type",
-        .about = "A robot parrot that says what you type, in your language, flapping its wings and blinking its lights as it talks.",
+        .description = "A cartoon parrot that says what you type",
+        .about = "A cartoon parrot that says what you type, in your language, flapping its wings as it talks.",
     });
 
     // The parrot as SVG: `zig build svg -- 0.5 > parrot.svg`.

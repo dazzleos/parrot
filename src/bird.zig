@@ -1,7 +1,7 @@
-//! The robot parrot, as shapes: perched on a bar, facing out, with LED
-//! eyes, a crest of metal feathers and a beak that opens as it talks.
-//! It draws with any pen (see `draw`): kete's canvas in the window, SVG
-//! for its icon.
+//! The parrot, as shapes: a cartoon parrot perched on a branch, facing
+//! out, with big eyes that blink and a beak that opens as it talks. It
+//! draws with any pen (see `draw`): kete's canvas in the window, SVG for
+//! its icon.
 
 const std = @import("std");
 
@@ -23,30 +23,28 @@ pub const Pose = struct {
     bob: f32 = 0,
     /// How far its head is tilted (radians, clockwise).
     tilt: f32 = 0,
-    /// How brightly its eyes and chest light up, 0 to 1.
-    glow: f32 = 0,
 };
 
 /// Its colours (0xAARRGGBB).
-const green = 0xff35b56a;
-const green_dark = 0xff23864c;
-const green_light = 0xffc9f0d6;
-const belly = 0xffa8e6bd;
-const blue = 0xff2f7fd6;
-const blue_dark = 0xff1f5fa8;
-const red = 0xffe8453c;
-const yellow = 0xfff7c531;
-const beak_top = 0xfff5a623;
-const beak_bottom = 0xffe08b12;
-const mouth = 0xff5d1f1f;
-const metal = 0xff8a9aa6;
-const metal_dark = 0xff56646e;
-const perch = 0xff8d6e63;
-const perch_dark = 0xff6d4c41;
-const socket = 0xff263238;
-const cheek = 0xccff8fa3;
-const led_dim = 0xff1a9bc2;
-const led_bright = 0xff7ff3ff;
+const green = 0xff4cc26a;
+const green_dark = 0xff2e9e55;
+const tummy = 0xffffe27a;
+const tummy_mark = 0xfff5c94a;
+const blue = 0xff3a9ad9;
+const red = 0xffef4f4f;
+const orange = 0xffff9f43;
+const yellow = 0xffffd23f;
+const beak_top = 0xffffb02e;
+const beak_bottom = 0xffe8901a;
+const mouth = 0xff7a2f3b;
+const tongue = 0xffff7aa2;
+const feet = 0xffff9f43;
+const branch = 0xff9c6b4e;
+const branch_dark = 0xff7a5038;
+const leaf = 0xff6fcf6f;
+const eye_white = 0xffffffff;
+const pupil = 0xff2b2b3a;
+const cheek = 0xffffa3b8;
 
 /// Draws it with `pen`, which has
 ///
@@ -58,77 +56,76 @@ const led_bright = 0xff7ff3ff;
 pub fn draw(pen: anytype, pose: Pose) void {
     const body: Place = .{ .offset = .{ 0, pose.bob } };
     // The head turns about its neck, and moves with the body.
-    const head: Place = .{ .pivot = .{ 100, 118 }, .angle = pose.tilt, .offset = .{ 0, pose.bob } };
+    const head: Place = .{ .pivot = .{ 100, 120 }, .angle = pose.tilt, .offset = .{ 0, pose.bob } };
     var buf: [ring]Point = undefined;
 
-    // The tail, behind the perch.
+    // The tail, behind the branch.
     pen.fill(body.ellipse(&buf, .{ 90, 218 }, 7, 18, 0.25), blue);
     pen.fill(body.ellipse(&buf, .{ 110, 218 }, 7, 18, -0.25), blue);
     pen.fill(body.ellipse(&buf, .{ 100, 219 }, 7, 19, 0), red);
 
-    // The perch.
-    pen.fill(&.{ .{ 24, 210 }, .{ 176, 210 }, .{ 176, 222 }, .{ 24, 222 } }, perch);
-    pen.circle(.{ 24, 216 }, 6, perch);
-    pen.circle(.{ 176, 216 }, 6, perch);
-    pen.line(&.{ .{ 24, 219 }, .{ 176, 219 } }, 2, perch_dark);
+    // The branch, with a leaf.
+    pen.fill(&.{ .{ 24, 210 }, .{ 176, 210 }, .{ 176, 222 }, .{ 24, 222 } }, branch);
+    pen.circle(.{ 24, 216 }, 6, branch);
+    pen.circle(.{ 176, 216 }, 6, branch);
+    pen.line(&.{ .{ 40, 219 }, .{ 70, 218 } }, 2, branch_dark);
+    pen.line(&.{ .{ 130, 219 }, .{ 160, 218 } }, 2, branch_dark);
+    pen.fill(ellipseAt(&buf, .{ 162, 204 }, 5, 10, 0.9), leaf);
 
-    // The body: green, with a pale front, a grille lit as it talks, and
-    // bolts.
-    pen.fill(body.ellipse(&buf, .{ 100, 158 }, 46, 54, 0), green);
-    pen.fill(body.ellipse(&buf, .{ 100, 170 }, 28, 38, 0), belly);
-    const grille = mix(green_dark, led_bright, pose.glow);
-    for ([_]f32{ 160, 168, 176 }) |y| pen.line(&.{ body.at(.{ 88, y }), body.at(.{ 112, y }) }, 3, grille);
-    for ([_]Point{ .{ 63, 150 }, .{ 137, 150 }, .{ 70, 188 }, .{ 130, 188 } }) |p| pen.circle(body.at(p), 2.5, metal);
+    // The body: round, with a yellow tummy and a few soft feathers on it.
+    pen.fill(body.ellipse(&buf, .{ 100, 160 }, 44, 52, 0), green);
+    pen.fill(body.ellipse(&buf, .{ 100, 172 }, 30, 36, 0), tummy);
+    for ([_]Point{ .{ 92, 162 }, .{ 108, 162 }, .{ 100, 176 }, .{ 92, 190 }, .{ 108, 190 } }) |c|
+        pen.line(arc(&buf, body.at(c), 5, 0.3, 2.84), 2, tummy_mark);
 
-    // The feet, gripping the perch (they stay on it).
+    // The feet, holding the branch (they stay on it).
     for ([_]f32{ 86, 114 }) |x| {
-        pen.fill(&.{ .{ x - 3, 198 }, .{ x + 3, 198 }, .{ x + 3, 211 }, .{ x - 3, 211 } }, metal);
-        for ([_]f32{ -7, 0, 7 }) |dx| pen.fill(ellipseAt(&buf, .{ x + dx, 212 }, 3.5, 5, dx * 0.06), metal_dark);
+        for ([_]f32{ -6, 0, 6 }) |dx| pen.fill(ellipseAt(&buf, .{ x + dx, 211 }, 4, 6, dx * 0.06), feet);
     }
 
-    // The wings, from the shoulders, raised as it talks.
-    wing(pen, .{ 58, 126 }, pose.wings, 1);
-    wing(pen, .{ 142, 126 }, -pose.wings, -1);
+    // The wings, from the shoulders, flapping as it talks.
+    wing(pen, .{ 60, 128 }, pose.wings, 1);
+    wing(pen, .{ 140, 128 }, -pose.wings, -1);
 
-    // The crest: three metal feathers.
-    for ([_]f32{ -0.5, 0, 0.5 }, [_]u32{ red, yellow, red }) |a, color| {
-        const base: Point = .{ 100, 46 };
-        const c = add(base, rotate(.{ 0, -16 }, a));
-        pen.fill(head.ellipse(&buf, c, 7, 20, a), color);
+    // The crest: three soft feathers.
+    for ([_]f32{ -0.5, 0, 0.5 }, [_]u32{ orange, red, yellow }) |a, color| {
+        const base: Point = .{ 100, 42 };
+        const c = add(base, rotate(.{ 0, -14 }, a));
+        pen.fill(head.ellipse(&buf, c, 8, 18, a), color);
     }
 
-    // The head, with its face plate and rosy cheeks.
-    pen.fill(head.ellipse(&buf, .{ 100, 80 }, 42, 42, 0), green);
-    pen.fill(head.ellipse(&buf, .{ 100, 86 }, 34, 30, 0), green_light);
-    // Bolts for ears.
-    for ([_]Point{ .{ 58, 80 }, .{ 142, 80 } }) |e| {
-        pen.circle(head.at(e), 6, metal);
-        pen.circle(head.at(e), 2.5, metal_dark);
-    }
-    pen.circle(head.at(.{ 72, 98 }), 6, cheek);
-    pen.circle(head.at(.{ 128, 98 }), 6, cheek);
+    // The head: big and round, with rosy cheeks.
+    pen.fill(head.ellipse(&buf, .{ 100, 78 }, 44, 42, 0), green);
+    pen.fill(head.ellipse(&buf, .{ 68, 98 }, 9, 5.5, 0), cheek);
+    pen.fill(head.ellipse(&buf, .{ 132, 98 }, 9, 5.5, 0), cheek);
 
-    // The eyes: LEDs in their sockets, which blink, and glow brighter as
-    // it talks.
-    const led = mix(led_dim, led_bright, 0.35 + 0.65 * pose.glow);
-    for ([_]Point{ .{ 83, 74 }, .{ 117, 74 } }) |e| {
-        pen.circle(head.at(e), 13, socket);
-        pen.fill(head.ellipse(&buf, e, 9, @max(9 * pose.eyes, 1), 0), led);
-        if (pose.eyes > 0.5) pen.circle(head.at(.{ e[0] - 3, e[1] - 3 }), 2.5, 0xffffffff);
+    // The eyes: big and shiny, looking out; shut, a happy curve.
+    for ([_]Point{ .{ 81, 72 }, .{ 119, 72 } }) |e| {
+        if (pose.eyes < 0.2) {
+            pen.line(head.points(&buf, arc(&buf, e, 9, 0.35, 2.79)), 3, pupil);
+            continue;
+        }
+        pen.fill(head.ellipse(&buf, e, 13, 14 * pose.eyes, 0), eye_white);
+        const p = add(e, .{ 0, 2 * pose.eyes });
+        pen.fill(head.ellipse(&buf, p, 9, 10 * pose.eyes, 0), pupil);
+        pen.circle(head.at(add(p, .{ -3.5, -4 * pose.eyes })), 3.2, eye_white);
+        pen.circle(head.at(add(p, .{ 3, 3.5 * pose.eyes })), 1.5, eye_white);
     }
 
-    // The beak: the lower half drops open, showing the mouth.
+    // The beak: hooked; the lower half drops open, showing the mouth and
+    // tongue.
     const open = 16 * std.math.clamp(pose.beak, 0, 1);
     pen.fill(head.points(&buf, &.{ .{ 89, 95 }, .{ 111, 95 }, .{ 107, 104 + open }, .{ 93, 104 + open } }), mouth);
+    if (open > 3) pen.fill(head.ellipse(&buf, .{ 100, 101 + open }, 6, @min(open / 3, 4), 0), tongue);
     pen.fill(head.points(&buf, &.{
-        .{ 91, 99 + open },   .{ 109, 99 + open }, .{ 106, 106 + open },
-        .{ 100, 110 + open }, .{ 94, 106 + open },
+        .{ 91, 99 + open },  .{ 109, 99 + open }, .{ 107, 105 + open },
+        .{ 103, 109 + open }, .{ 100, 110 + open }, .{ 97, 109 + open }, .{ 93, 105 + open },
     }), beak_bottom);
     pen.fill(head.points(&buf, &.{
-        .{ 85, 89 },   .{ 115, 89 }, .{ 113, 97 }, .{ 106, 104 },
-        .{ 100, 109 }, .{ 94, 104 }, .{ 87, 97 },
+        .{ 86, 92 },   .{ 89, 87 },   .{ 95, 85 },  .{ 105, 85 },  .{ 111, 87 }, .{ 114, 92 },
+        .{ 113, 98 },  .{ 108, 104 }, .{ 103, 108 }, .{ 100, 110 }, .{ 97, 108 }, .{ 92, 104 },
+        .{ 87, 98 },
     }), beak_top);
-    pen.circle(head.at(.{ 100, 94 }), 2, beak_bottom);
 }
 
 /// A wing hanging from `shoulder`, turned out by `angle`; `side` is 1 on
@@ -138,10 +135,21 @@ fn wing(pen: anytype, shoulder: Point, angle: f32, side: f32) void {
     var buf: [ring]Point = undefined;
     const x = shoulder[0];
     const y = shoulder[1];
-    pen.fill(w.ellipse(&buf, .{ x - 6 * side, y + 34 }, 15, 40, 0.12 * side), blue);
-    // Its feathers' tips, and the lines between them.
-    pen.fill(w.ellipse(&buf, .{ x - 10 * side, y + 62 }, 8, 14, 0.2 * side), red);
-    for ([_]f32{ 0, 7 }) |d| pen.line(&.{ w.at(.{ x - (2 + d) * side, y + 30 }), w.at(.{ x - (5 + d) * side, y + 56 }) }, 2, blue_dark);
+    pen.fill(w.ellipse(&buf, .{ x - 6 * side, y + 34 }, 16, 40, 0.12 * side), green_dark);
+    // Its long feathers' tips: blue, scalloped.
+    for ([_]f32{ -6, 0, 6 }, [_]f32{ 0, 4, 0 }) |dx, dy|
+        pen.fill(w.ellipse(&buf, .{ x - (8 + dx) * side, y + 58 + dy }, 7, 13, 0.15 * side), blue);
+}
+
+/// Points along a circle's arc about `center` (from `from` to `to`
+/// radians, clockwise from the right): a smile, below it.
+fn arc(out: *[ring]Point, center: Point, r: f32, from: f32, to: f32) []const Point {
+    const n = 12;
+    for (out[0..n], 0..) |*p, i| {
+        const t = from + (to - from) * @as(f32, @floatFromInt(i)) / (n - 1);
+        p.* = add(center, .{ r * @cos(t), r * @sin(t) });
+    }
+    return out[0..n];
 }
 
 /// The points in an ellipse's outline.
@@ -194,19 +202,6 @@ fn rotate(p: Point, angle: f32) Point {
     return .{ c * p[0] - s * p[1], s * p[0] + c * p[1] };
 }
 
-/// From colour `a` (at 0) to `b` (at 1).
-fn mix(a: u32, b: u32, t_: f32) u32 {
-    const t = std.math.clamp(t_, 0, 1);
-    var out: u32 = 0;
-    inline for (0..4) |k| {
-        const shift = 8 * k;
-        const ca: f32 = @floatFromInt((a >> shift) & 0xff);
-        const cb: f32 = @floatFromInt((b >> shift) & 0xff);
-        out |= @as(u32, @intFromFloat(@round(ca + (cb - ca) * t))) << shift;
-    }
-    return out;
-}
-
 /// How it moves by itself, at `t` seconds, talking as loud as `level`
 /// (0 to 1): breathing, blinking, its wings and head moving as it talks.
 pub fn poseAt(t: f32, level: f32) Pose {
@@ -219,14 +214,7 @@ pub fn poseAt(t: f32, level: f32) Pose {
         .wings = 0.06 + 0.04 * @sin(t * 1.3) + level * 0.35 * (0.5 + 0.5 * @sin(t * 16)),
         .bob = 1.5 * @sin(t * 2.1),
         .tilt = 0.05 * @sin(t * 0.7) + level * 0.08 * @sin(t * 9),
-        .glow = level,
     };
-}
-
-test "colours mix" {
-    try std.testing.expectEqual(@as(u32, 0xff000000), mix(0xff000000, 0xffffffff, 0));
-    try std.testing.expectEqual(@as(u32, 0xffffffff), mix(0xff000000, 0xffffffff, 1));
-    try std.testing.expectEqual(@as(u32, 0xff808080), mix(0xff000000, 0xffffffff, 0.5));
 }
 
 test "it draws within its bounds" {
