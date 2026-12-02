@@ -41,7 +41,6 @@ const tongue = 0xffff7aa2;
 const feet = 0xffff9f43;
 const branch = 0xff9c6b4e;
 const branch_dark = 0xff7a5038;
-const leaf = 0xff6fcf6f;
 const eye_white = 0xffffffff;
 const pupil = 0xff2b2b3a;
 const cheek = 0xffffa3b8;
@@ -64,13 +63,12 @@ pub fn draw(pen: anytype, pose: Pose) void {
     pen.fill(body.ellipse(&buf, .{ 110, 218 }, 7, 18, -0.25), blue);
     pen.fill(body.ellipse(&buf, .{ 100, 219 }, 7, 19, 0), red);
 
-    // The branch, with a leaf.
+    // The branch.
     pen.fill(&.{ .{ 24, 210 }, .{ 176, 210 }, .{ 176, 222 }, .{ 24, 222 } }, branch);
     pen.circle(.{ 24, 216 }, 6, branch);
     pen.circle(.{ 176, 216 }, 6, branch);
     pen.line(&.{ .{ 40, 219 }, .{ 70, 218 } }, 2, branch_dark);
     pen.line(&.{ .{ 130, 219 }, .{ 160, 218 } }, 2, branch_dark);
-    pen.fill(ellipseAt(&buf, .{ 162, 204 }, 5, 10, 0.9), leaf);
 
     // The body: round, with a yellow tummy and a few soft feathers on it.
     pen.fill(body.ellipse(&buf, .{ 100, 160 }, 44, 52, 0), green);
