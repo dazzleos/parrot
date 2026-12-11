@@ -161,7 +161,7 @@ fn run(init: std.process.Init) !void {
     var voice: Voice = .{ .gpa = gpa };
     defer voice.deinit();
     // On Linux (for trying it out), the service's socket can be given:
-    // `reo-speech /tmp/speech` and PARROT_SPEECH=/tmp/speech.
+    // `dazzle-speech /tmp/speech` and PARROT_SPEECH=/tmp/speech.
     if (init.environ_map.get("PARROT_SPEECH")) |path| voice.socket_path = path;
     voice.voice = sys.speech.voiceFor(locale.load().language.code());
 

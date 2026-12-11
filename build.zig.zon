@@ -8,8 +8,8 @@
         // Parrot is built with. To build with a Dazzle checkout beside it
         // instead: `zig build --fork=../dazzle`.
         .dazzle = .{
-            .url = "git+https://github.com/dazzleos/dazzle#d721e54d76570683a315b2cdf2d7e4287ef3c227",
-            .hash = "dazzle-0.0.0-ze61IF_wPAH_WxLj7HF9XsQueg8N7-gdo3Caxa9Si-JV",
+            .url = "git+https://github.com/dazzleos/dazzle#e422488396c13fac71863ad4013d929f39500da0",
+            .hash = "dazzle-0.0.0-ze61IK0YPQFBigD6XPRikugdxWiERjv-sgLq6F23JX9R",
         },
     },
     .paths = .{

@@ -23,7 +23,8 @@ drawn from shapes in `src/bird.zig`; `zig build svg -- 0.5 > parrot.svg`
 draws it as SVG (its beak half open), which is how `src/icon.png` was
 made.
 
-To try it on Linux, run Reo's speech service and point Parrot at it:
+To try it on Linux, run Dazzle's speech service (built with `zig build
+speech` in Dazzle; it speaks English there) and point Parrot at it:
 
-    reo-speech $XDG_RUNTIME_DIR/speech &
+    dazzle-speech $XDG_RUNTIME_DIR/speech &
     PARROT_SPEECH=$XDG_RUNTIME_DIR/speech zig build run -Dplatform=linux
